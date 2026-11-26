@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>إدارة صور متجر الباهي</title>
+<meta name="theme-color" content="#0c0b09">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0b09;--card:#16140f;--line:#2b261b;--gold:#d4a73c;--gold2:#f0cf7a;--txt:#f3ede0;--mut:#a39a86;--ok:#7be3a3;--red:#f0a0a0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;font-size:15px;line-height:1.6;padding-bottom:40px}
+header{position:sticky;top:0;z-index:5;background:rgba(12,11,9,.96);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
+header img{width:44px;height:44px;border-radius:10px}
+header h1{font-family:"Reem Kufi";color:var(--gold2);font-size:18px;line-height:1.2}
+header small{color:var(--mut);font-size:12px}
+.wrap{max-width:760px;margin:auto;padding:12px 14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.box h2{font-size:15px;color:var(--gold2);margin-bottom:6px}
+input,select{width:100%;background:#1d1810;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 12px;font-family:inherit;font-size:16px}
+.btn{background:var(--gold);color:#0c0b09;border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-family:inherit;font-size:15px;cursor:pointer;min-height:44px}
+.btn.sec{background:#2a2210;color:var(--gold2);border:1px solid #4a3d1d}
+.row{display:flex;gap:8px;margin-top:8px;align-items:center}
+.stat{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.stat b{color:var(--gold2)}
+.it{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.th{width:58px;height:58px;border-radius:10px;background:#1d1810;border:1px solid var(--line);flex:none;overflow:hidden;display:grid;place-items:center;color:var(--mut);font-size:11px}
+.th img{width:100%;height:100%;object-fit:cover}
+.nm{flex:1;min-width:0;font-size:14px}
+.nm small{display:block;color:var(--mut);font-size:12px}
+.nm .ok{color:var(--ok)}
+.cam{flex:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:none;align-items:center;justify-content:center;padding:14px}
+.modal.on{display:flex}
+.mc{background:var(--card);border:1px solid #4a3d1d;border-radius:16px;padding:14px;width:min(520px,100%);max-height:94vh;overflow:auto}
+.mc img{width:100%;border-radius:12px;margin:8px 0;background:#000}
+.msg{font-size:13px;margin-top:6px;min-height:20px}
+.msg.e{color:var(--red)}.msg.s{color:var(--ok)}
+.note{font-size:12.5px;color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<header><img src="logo.jpg" alt=""><div><h1>إدارة صور الأصناف</h1><small>متجر الباهي — للإدارة فقط</small></div></header>
+<div class="wrap">
+  <div class="box" id="setup">
+    <h2>مفتاح الحفظ</h2>
+    <p class="note">يُدخَل مرة واحدة على كل هاتف (هاتف مدير الحسابات وهاتف المدير العام فقط)، ويُحفظ على هذا الهاتف وحده.</p>
+    <div class="row"><input id="tok" type="password" placeholder="github_pat_..." autocomplete="off" dir="ltr"></div>
+    <div class="row"><button class="btn" id="saveTok">حفظ المفتاح والتحقق منه</button><button class="btn sec" id="clrTok">مسح المفتاح</button></div>
+    <div class="msg" id="tokMsg"></div>
+  </div>
+  <div class="box">
+    <div class="stat"><span>إجمالي الأصناف: <b id="sAll">0</b></span><span>مصوَّرة: <b id="sImg">0</b></span><span>بدون صورة: <b id="sNo">0</b></span></div>
+    <div class="row"><input id="q" type="search" placeholder="ابحث باسم الصنف أو الكود…"></div>
+    <div class="row"><select id="f"><option value="no">الأصناف بدون صورة</option><option value="">كل الأصناف</option><option value="yes">الأصناف المصوَّرة</option></select></div>
+  </div>
+  <div id="list"><p class="note">جارٍ تحميل الأصناف…</p></div>
+  <footer>Developed and provided by : Mohammad Aldeeb · 002-01066660553</footer>
+</div>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<div class="modal" id="m"><div class="mc">
+  <h2 style="color:var(--gold2);font-size:16px" id="mName"></h2>
+  <img id="prev" alt="">
+  <div class="row"><button class="btn" id="up">حفظ الصورة في المتجر</button><button class="btn sec" id="again">إعادة التصوير</button></div>
+  <div class="row"><button class="btn sec" id="cancel" style="width:100%">إلغاء</button></div>
+  <div class="msg" id="mMsg"></div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>window.XLSX||document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>')</script>
+<script>
+{
+const REPO='albahy-store/albahy-store.github.io',BR='main',DIR='shop/img/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=v=>v==null?'':String(v).trim().replace(/^'/,'');
+const get=k=>{try{return localStorage.getItem(k)||''}catch(_){return ''}};
+const put=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}};
+function imgKey(code,name){const c=String(code||'').trim();if(c)return c.replace(/[^A-Za-z0-9_-]/g,'_').slice(0,60);let h=0;for(const ch of String(name))h=(h*31+ch.charCodeAt(0))|0;return 'n'+(h>>>0).toString(36)}
+let ITEMS=[],IMG={},cur=null,blob64='';
+let TOK=get('albahy_gh_token');
+$('tok').value=TOK?'••••••••':'';
+function api(path,opt={}){return fetch('https://api.github.com/repos/'+REPO+'/contents/'+path+(opt.method?'':'?ref='+BR),{...opt,headers:{Authorization:'Bearer '+TOK,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}})}
+$('saveTok').onclick=async()=>{
+  const v=$('tok').value.trim();if(v&&!v.startsWith('•'))TOK=v;
+  const m=$('tokMsg');m.className='msg';m.textContent='جارٍ التحقق…';
+  try{const r=await fetch('https://api.github.com/repos/'+REPO,{headers:{Authorization:'Bearer '+TOK}});const j=await r.json();
+    if(r.ok&&j.permissions&&j.permissions.push){put('albahy_gh_token',TOK);m.className='msg s';m.textContent='تم الحفظ ✓ — المفتاح صالح ويمكنه حفظ الصور.';$('tok').value='••••••••'}
+    else{m.className='msg e';m.textContent='المفتاح غير صالح أو لا يملك صلاحية الكتابة على المستودع.'}}catch(e){m.className='msg e';m.textContent='تعذّر الاتصال، تحقّق من الإنترنت.'}};
+$('clrTok').onclick=()=>{put('albahy_gh_token','');TOK='';$('tok').value='';$('tokMsg').textContent='تم مسح المفتاح من هذا الهاتف.'};
+async function load(){
+  try{const ri=await fetch('img/index.json?v='+Date.now(),{cache:'no-store'});if(ri.ok)IMG=await ri.json()}catch(_){}
+  let wb;const r=await fetch('products.xlsx?v='+Date.now(),{cache:'no-store'}).catch(()=>null);
+  if(r&&r.ok)wb=XLSX.read(await r.arrayBuffer(),{type:'array'});else{const r2=await fetch('products.b64.txt?v='+Date.now());wb=XLSX.read((await r2.text()).trim(),{type:'base64'})}
+  const ws=wb.Sheets['الأصناف'];const a=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
+  const h=a.findIndex(r=>r&&r.some(c=>clean(c)==='اسم الصنف'));const hd=a[h].map(clean);
+  ITEMS=a.slice(h+1).map(r=>{const o={};hd.forEach((k,i)=>o[k]=r[i]);return o}).filter(o=>clean(o['اسم الصنف'])).map(o=>({
+    name:clean(o['اسم الصنف']),code:clean(o['كود الصنف']),brand:clean(o['الماركة']),rank:+o['الترتيب حسب المبيعات']||1e6,key:imgKey(o['كود الصنف'],o['اسم الصنف'])})).sort((a,b)=>a.rank-b.rank);
+  render();
+}
+function render(){
+  const q=$('q').value.trim().toLowerCase(),f=$('f').value;
+  const n=ITEMS.filter(i=>IMG[i.key]).length;$('sAll').textContent=ITEMS.length;$('sImg').textContent=n;$('sNo').textContent=ITEMS.length-n;
+  const L=ITEMS.filter(i=>(!q||(i.name+' '+i.code+' '+i.brand).toLowerCase().includes(q))&&(!f||(f==='yes')===!!IMG[i.key])).slice(0,150);
+  $('list').innerHTML=L.length?L.map(i=>`<div class="it"><div class="th">${IMG[i.key]?`<img loading="lazy" src="img/${esc(i.key)}.jpg?v=${esc(IMG[i.key])}" alt="">`:'لا صورة'}</div>
+   <div class="nm">${esc(i.name)}<small>${esc(i.code||'بدون كود')}${i.brand?' · '+esc(i.brand):''} ${IMG[i.key]?'<span class="ok">· مصوَّر ✓</span>':''}</small></div>
+   <button class="btn cam" data-k="${esc(i.key)}">📷 ${IMG[i.key]?'تغيير':'تصوير'}</button></div>`).join('')+(L.length===150?'<p class="note" style="margin-top:8px">تُعرض أول 150 نتيجة، استخدم البحث للوصول إلى صنف بعينه.</p>':'')
+   :'<p class="note">لا توجد أصناف مطابقة.</p>';
+}
+$('q').oninput=render;$('f').onchange=render;
+$('list').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(!TOK){$('setup').scrollIntoView({behavior:'smooth'});$('tokMsg').className='msg e';$('tokMsg').textContent='أدخل مفتاح الحفظ أولًا.';return}
+  cur=ITEMS.find(i=>i.key===b.dataset.k);$('file').value='';$('file').click()};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  const img=await createImageBitmap(f).catch(()=>null);if(!img){alertMsg('تعذّرت قراءة الصورة.');return}
+  const M=1000,sc=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.82);blob64=url.split(',')[1];
+  $('prev').src=url;$('mName').textContent=cur.name;$('mMsg').textContent='';$('up').disabled=false;$('m').classList.add('on')};
+function alertMsg(t,ok){const m=$('mMsg');m.className='msg '+(ok?'s':'e');m.textContent=t}
+$('again').onclick=()=>{$('file').value='';$('file').click()};
+$('cancel').onclick=()=>$('m').classList.remove('on');
+async function shaOf(path){const r=await api(path);if(r.status===404)return null;if(!r.ok)throw r.status;return (await r.json()).sha}
+$('up').onclick=async()=>{
+  $('up').disabled=true;alertMsg('جارٍ الحفظ…',true);
+  try{
+    const p=DIR+cur.key+'.jpg';const sha=await shaOf(p);
+    let r=await api(p,{method:'PUT',body:JSON.stringify({message:'صورة الصنف: '+cur.name,content:blob64,branch:BR,...(sha?{sha}:{})})});
+    if(!r.ok)throw r.status;
+    for(let t=0;t<3;t++){
+      const ri=await api(DIR+'index.json');let idx={},isha;
+      if(ri.ok){const j=await ri.json();isha=j.sha;idx=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))))}
+      idx[cur.key]=Date.now().toString(36);
+      r=await api(DIR+'index.json',{method:'PUT',body:JSON.stringify({message:'تحديث فهرس الصور',content:btoa(unescape(encodeURIComponent(JSON.stringify(idx)))),branch:BR,...(isha?{sha:isha}:{})})});
+      if(r.ok){IMG=idx;break} if(r.status!==409)throw r.status;
+    }
+    if(!r.ok)throw r.status;
+    alertMsg('تم حفظ الصورة ✓ — تظهر في المتجر خلال دقيقة تقريبًا.',true);render();setTimeout(()=>$('m').classList.remove('on'),1200);
+  }catch(err){$('up').disabled=false;alertMsg(err===401||err===403?'المفتاح غير صالح أو انتهت صلاحيته.':'تعذّر الحفظ ('+err+')، أعد المحاولة.')}
+};
+load();
+}
+</script>
+</body>
+</html>
