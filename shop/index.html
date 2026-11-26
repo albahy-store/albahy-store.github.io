@@ -36,6 +36,11 @@ header{position:sticky;top:0;z-index:20;background:rgba(12,11,9,.94);backdrop-fi
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:30px;padding:6px 14px;font-size:13px;white-space:nowrap}
 .chip.on{background:var(--gold);color:#0c0b09;border-color:var(--gold);font-weight:700}
+.blogos{display:flex;gap:8px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}.blogos::-webkit-scrollbar{display:none}
+.bl{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mut);font-size:11px;font-family:inherit;width:74px}
+.bl .lg{width:74px;height:44px;border-radius:10px;background:#fff;display:grid;place-items:center;padding:6px;border:2px solid transparent}
+.bl .lg img,.bl .lg svg{max-width:100%;max-height:100%;width:auto;height:30px;object-fit:contain}
+.bl.on .lg{border-color:var(--gold)}.bl.on{color:var(--gold2);font-weight:700}
 .row2{display:flex;gap:8px;margin-top:6px}
 select{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 10px;font-family:inherit;font-size:14px;flex:1;min-width:0}
 .count{color:var(--mut);font-size:13px;max-width:1180px;margin:auto;padding:6px 14px}
@@ -127,6 +132,7 @@ footer .dev img{width:150px;border-radius:10px;border:1px solid #4a3d1d}
 <div class="tools">
   <input class="search" id="q" type="search" placeholder="ابحث باسم الجهاز أو الماركة أو الكود…" autocomplete="off">
   <div class="chips" id="cats"></div>
+  <div class="blogos" id="blogos"></div>
   <div class="row2">
     <select id="brand"><option value="">كل الماركات</option></select>
     <select id="sort">
@@ -156,8 +162,8 @@ footer .dev img{width:150px;border-radius:10px;border:1px solid #4a3d1d}
   </div>
   © الباهي ستور للأجهزة الكهربائية المنزلية
   <div class="dev">
-    <img src="dev.jpg" alt="ALDEEB Data Analysis">
-    <div>Developed and provided by : Mohammad Aldeeb</div>
+    <a href="https://aldeebdata.com" target="_blank" rel="noopener"><img src="dev.jpg" alt="ALDEEB Data Analysis"></a>
+    <a href="https://aldeebdata.com" target="_blank" rel="noopener">Developed and provided by : Mohammad Aldeeb · aldeebdata.com</a>
     <div dir="ltr"><a href="https://wa.me/201066660553" target="_blank" rel="noopener">002-01066660553</a> · <a href="mailto:mohammadeldeeb.basel@gmail.com">mohammadeldeeb.basel@gmail.com</a></div>
   </div>
 </footer>
@@ -228,6 +234,7 @@ async function init(){
   const saved=load('albahy_cart',{});
   Object.keys(saved).forEach(id=>{if(P.find(p=>p.id===id))cart[id]=saved[id]});
   buildFilters();render();updCart();
+  try{const rb=await fetch('brands.json');if(rb.ok){BR=await rb.json();buildLogos()}}catch(_){}
 }
 function toDate(v){if(v==null||v==='')return null;if(typeof v==='number')return new Date(Math.round((v-25569)*864e5)+new Date().getTimezoneOffset()*6e4);const d=new Date(String(v).replace(' ','T'));return isNaN(d)?null:d}
 function countdown(){const el=$('cd');if(!el||!S.dE)return;const ms=S.dE-new Date();if(ms<=0){el.textContent='انتهت العروض الخاصة';return}
@@ -240,6 +247,17 @@ function applySettings(){
   $('fab').href=w+'?text='+encodeURIComponent('السلام عليكم، أريد الاستفسار عن منتج من متجر الباهي');
   $('wa-f').href=w;$('fb').href=S.fb;$('amz').href=S.amazon;
 }
+let BR=[];
+const nb=s=>norm(String(s||'')).replace(/\s+/g,'').replace('بلاكديكر','بلاكانديكر').replace('هاىواي','هايواي');
+function buildLogos(){
+  const cnt={};P.forEach(p=>{if(p.brand)cnt[nb(p.brand)]=(cnt[nb(p.brand)]||0)+1});
+  const L=BR.map(b=>({...b,k:nb(b.name),n:cnt[nb(b.name)]||0})).filter(b=>b.n).sort((a,b)=>b.n-a.n);
+  $('blogos').innerHTML=L.map(b=>`<button class="bl" data-k="${esc(b.k)}"><span class="lg">${b.logo}</span>${esc(b.name)}</button>`).join('');
+}
+$('blogos').onclick=e=>{const b=e.target.closest('.bl');if(!b)return;const on=b.classList.contains('on');
+  document.querySelectorAll('.bl').forEach(x=>x.classList.remove('on'));
+  const opt=[...$('brand').options].find(o=>o.value&&nb(o.value)===b.dataset.k);
+  $('brand').value=on||!opt?'':opt.value;if(!on&&opt)b.classList.add('on');render()};
 function buildFilters(){
   const cs={};P.forEach(p=>cs[p.cat]=(cs[p.cat]||0)+1);
   const nsp=P.filter(p=>p.special).length;
@@ -248,7 +266,7 @@ function buildFilters(){
   $('brand').innerHTML='<option value="">كل الماركات</option>'+bs.map(b=>`<option>${esc(b)}</option>`).join('');
 }
 $('cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));render()};
-$('q').oninput=render;$('brand').onchange=render;$('sort').onchange=render;
+$('q').oninput=render;$('brand').onchange=()=>{document.querySelectorAll('.bl').forEach(x=>x.classList.toggle('on',!!$('brand').value&&x.dataset.k===nb($('brand').value)));render()};$('sort').onchange=render;
 
 const ICONS={
  fridge:'<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 9h14M8 5v2M8 12v3"/></svg>',
