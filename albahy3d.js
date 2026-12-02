@@ -42,12 +42,11 @@ function kit(T){
 
 /* ---------- 1) 3D logo intro ---------- */
 function intro(){
-  var seen=false; try{seen=sessionStorage.getItem('ab_intro')==='1';sessionStorage.setItem('ab_intro','1')}catch(e){}
-  if(seen||weak) return;
+  if(weak) return;
   var ov=document.createElement('div'); ov.className='ab-intro'; ov.innerHTML='<div class="ab-intro-t">الباهي ستور<small>للأجهزة الكهربائية المنزلية</small></div>';
   document.body.appendChild(ov);
   var done=function(){ov.classList.add('out');setTimeout(function(){ov.remove()},700)};
-  ov.addEventListener('click',done); setTimeout(done,3600);
+  ov.addEventListener('click',done); setTimeout(done,3000);
   three(function(T){
     var r=new T.WebGLRenderer({antialias:true,alpha:true}); r.setPixelRatio(Math.min(devicePixelRatio,2)); r.setSize(innerWidth,innerHeight);
     r.outputEncoding=T.sRGBEncoding; ov.prepend(r.domElement);
