@@ -56,83 +56,63 @@ function intro(){
     var p=new T.PointLight(0xffd27a,2,10); p.position.set(-3,-1,3); sc.add(p);
     var tex=new T.TextureLoader().load('logo.png'); tex.encoding=T.sRGBEncoding;
     var gold=new T.MeshStandardMaterial({color:0xd9a945,metalness:1,roughness:.22});
-    var face=new T.MeshStandardMaterial({map:tex,metalness:.55,roughness:.3});
-    var coin=new T.Mesh(new T.CylinderGeometry(1.25,1.25,.18,96,1),[gold,face,face]); coin.rotation.x=Math.PI/2; sc.add(coin);
-    var rim=new T.Mesh(new T.TorusGeometry(1.27,.06,24,120),gold); sc.add(rim);
+    var face=new T.MeshStandardMaterial({map:tex,metalness:.45,roughness:.32});
+    var coin=new T.Group(); sc.add(coin);
+    var body=new T.Mesh(new T.CylinderGeometry(1.25,1.25,.18,96,1),gold); body.rotation.x=Math.PI/2; coin.add(body);
+    var f1=new T.Mesh(new T.CircleGeometry(1.2,96),face); f1.position.z=.091; coin.add(f1);
+    var f2=new T.Mesh(new T.CircleGeometry(1.2,96),face); f2.position.z=-.091; f2.rotation.y=Math.PI; coin.add(f2);
+    var rim=new T.Mesh(new T.TorusGeometry(1.25,.06,24,120),gold); coin.add(rim);
     var sparks=new T.Group(); for(var i=0;i<60;i++){var s=new T.Mesh(new T.SphereGeometry(.015,6,6),new T.MeshBasicMaterial({color:0xffe08a}));
       var a=Math.random()*6.28,d=1.6+Math.random()*1.6;s.position.set(Math.cos(a)*d,Math.sin(a)*d,(Math.random()-.5)*2);sparks.add(s)} sc.add(sparks);
     var t0=performance.now();
     (function loop(){ if(!ov.isConnected) return; requestAnimationFrame(loop);
       var t=(performance.now()-t0)/1000, e=Math.min(t/1.6,1), ease=1-Math.pow(1-e,3);
       var spin=(1-ease)*Math.PI*6 + Math.sin(t*1.2)*.25;
-      coin.rotation.z=0; coin.rotation.y=0; coin.rotation.set(Math.PI/2,0,0); coin.rotateZ(spin);
-      rim.rotation.y=spin; var sca=.3+.7*ease; coin.scale.setScalar(sca); rim.scale.setScalar(sca);
+      coin.rotation.y=spin; var sca=.3+.7*ease; coin.scale.setScalar(sca);
       p.position.x=-3+Math.sin(t*2)*4; sparks.rotation.z=t*.4; r.render(sc,cam)})();
   });
 }
 
-/* ---------- 2) showroom kitchen ---------- */
-function kitchen(){
-  var box=document.getElementById('k3d'); if(!box||weak) return;
-  three(function(T){
-    var K=kit(T), m=K.mat, add=K.add, B=K.B;
-    var W=function(){return box.clientWidth},H=function(){return box.clientHeight};
-    var renderer=new T.WebGLRenderer({antialias:true,alpha:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,1.75)); renderer.setSize(W(),H());
-    renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap; renderer.outputEncoding=T.sRGBEncoding;
-    renderer.domElement.className='k3d-canvas'; box.appendChild(renderer.domElement); box.classList.add('live');
-    var scene=new T.Scene(); scene.fog=new T.Fog(0x0b0906,9,22); var cam=new T.PerspectiveCamera(38,W()/H(),.1,60);
-    scene.add(new T.HemisphereLight(0xfff1d0,0x1a1206,.55));
-    var key=new T.SpotLight(0xffd88a,1.6,30,Math.PI/5,.5,1.2); key.position.set(-3,7.5,6); key.castShadow=true; key.shadow.mapSize.set(1024,1024);
-    scene.add(key); key.target.position.set(0,1,0); scene.add(key.target);
-    var rim=new T.PointLight(0xe8c468,.9,14); rim.position.set(4,4,3); scene.add(rim);
-    var under=new T.PointLight(0xffc35a,.6,5); under.position.set(.6,2.25,-.9); scene.add(under);
-    var M=function(c,r,mm){return new T.MeshStandardMaterial({color:c,roughness:r,metalness:mm})};
-    var marble=M(0xefe8dc,.35,.05), wood=M(0x3a2814,.6,.1), wall=M(0x1d1710,.9,0), floor=M(0x15110b,.25,.3);
-    var fl=add(scene,new T.PlaneGeometry(30,30),floor,0,0,0); fl.rotation.x=-Math.PI/2;
-    add(scene,B(16,7,.2),wall,0,3.5,-1.6);
-    for(var i=-7;i<=7;i+=1.4) add(scene,B(.02,7,.02),m.gold,i,3.5,-1.48).castShadow=false;
-    add(scene,B(4.4,.9,1.1),wood,.25,.45,-.95); add(scene,B(4.6,.08,1.2),marble,.25,.94,-.92); add(scene,B(4.6,.04,.02),m.gold,.25,.9,-.32);
-    var groups=[];
-    function G(cat,label,x,y,z){var g=new T.Group();g.position.set(x,y,z);g.userData={cat:cat,name:label,y0:y};K.mk[cat](g);scene.add(g);groups.push(g);return g}
-    G('ثلاجات','ثلاجات',-2.75,0,-.85);
-    G('غسالات أطباق','غسالات أطباق',-1.25,0,-.35);
-    G('بوتاجازات','بوتاجازات',.35,0,-.85);
-    G('شفاطات','شفاطات',.35,2.3,-1.15);
-    G('ميكروويف','ميكروويف',1.65,.98,-1.0);
-    G('غسالات ملابس','غسالات ملابس',3.25,0,-.75);
-    G('شاشات','شاشات',-.9,2.2,-1.48);
-    G('تكييفات','تكييفات',2.7,3.15,-1.4);
-    var ped=add(scene,new T.RingGeometry(3.2,3.25,96),m.gold,.2,.005,.2); ped.rotation.x=-Math.PI/2;
-    var tag=document.createElement('div'); tag.className='k3d-tag'; box.appendChild(tag);
-    var hint=document.createElement('div'); hint.className='k3d-hint'; hint.textContent='حرّك الماوس واضغط على أي جهاز لعرض منتجاته'; box.appendChild(hint);
-    var ray=new T.Raycaster(), mp=new T.Vector2(-9,-9), hover=null, tx=0, ty=0;
-    function setPtr(e){var r=box.getBoundingClientRect(),p=e.touches?e.touches[0]:e;mp.x=((p.clientX-r.left)/r.width)*2-1;mp.y=-((p.clientY-r.top)/r.height)*2+1;tx=mp.x;ty=mp.y}
-    box.addEventListener('pointermove',setPtr); box.addEventListener('pointerleave',function(){mp.set(-9,-9);tx=ty=0});
-    box.addEventListener('click',function(e){setPtr(e);pick();if(hover){var b=document.querySelector('.chip[data-c="'+hover.userData.cat+'"]');if(b)b.click();
-      var sh=document.getElementById('shop');if(sh)sh.scrollIntoView({behavior:'smooth'})}});
-    function root(o){while(o&&!(o.userData&&o.userData.cat))o=o.parent;return o}
-    function glow(g,v){g.traverse(function(o){if(o.isMesh&&o.material&&o.material.emissive&&o.material!==g.userData.screen){
-      if(!o.userData.c){o.material=o.material.clone();o.userData.c=1} o.material.emissive.setHex(v?0x5a3f0a:0)}}); if(g.userData.flame)g.userData.flame.intensity=v?1.4:0}
-    function pick(){ray.setFromCamera(mp,cam);var h=ray.intersectObjects(groups,true)[0];h=h?root(h.object):null;
-      if(h!==hover){if(hover)glow(hover,0);hover=h;if(h){glow(h,1);tag.textContent=h.userData.name;tag.classList.add('on');box.style.cursor='pointer'}else{tag.classList.remove('on');box.style.cursor=''}}}
-    function rs(){renderer.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix()} addEventListener('resize',rs);
+/* ---------- 2) real-photo 3D showroom (CSS 3D, real product images) ---------- */
+function showroom(){
+  var box=document.getElementById('k3d'); if(!box) return;
+  function build(){
+    var P=window.AB_P||[]; if(!P.length) return setTimeout(build,250);
+    var want=['شاشات','ثلاجات','غسالات ملابس','بوتاجازات','تكييفات','ديب فريزر','غسالات أطباق','ميكروويف','أفران وبلت إن','سخانات كهرباء','مكانس كهربائية','قلايات هوائية'];
+    var items=[]; want.forEach(function(c){var arr=P.filter(function(p){return p.c===c&&p.img&&p.p>0});if(!arr.length)return;
+      arr.sort(function(a,b){return (b.q||0)-(a.q||0)}); var min=Math.min.apply(null,arr.map(function(p){return p.p}));items.push({c:c,img:arr[0].img,min:min,n:arr.length})});
+    if(items.length<5) return;
+    var N=items.length, ang=360/N, R=Math.round(Math.max(260,170/Math.tan(Math.PI/N)));
+    var fm=function(n){return Number(n).toLocaleString('en-US')};
+    var stage=document.createElement('div'); stage.className='sr-stage';
+    stage.innerHTML='<div class="sr-glow"></div><div class="sr-floor"></div><div class="sr-ring"></div><div class="sr-spot"></div><div class="k3d-hint">اسحب للتدوير — اضغط على أي قسم لعرض منتجاته</div>';
+    var ring=stage.querySelector('.sr-ring');
+    items.forEach(function(it,i){var d=document.createElement('button'); d.className='sr-card'; d.dataset.c=it.c;
+      d.style.transform='rotateY('+(i*ang)+'deg) translateZ('+R+'px)';
+      d.innerHTML='<div class="sr-ph"><img loading="lazy" src="'+it.img+'" alt=""></div><div class="sr-tx"><b>'+it.c+'</b><small>'+it.n+' منتج · تبدأ من '+fm(it.min)+' ج.م</small></div>';
+      ring.appendChild(d)});
+    box.appendChild(stage); box.classList.add('live');
+    var rot=0, vel=-.12, drag=false, lx=0, moved=0, hov=false, tiltX=-6, ty=0;
+    stage.addEventListener('pointerdown',function(e){drag=true;moved=0;lx=e.clientX;stage.setPointerCapture(e.pointerId)});
+    stage.addEventListener('pointermove',function(e){var r=stage.getBoundingClientRect();ty=((e.clientY-r.top)/r.height-.5);
+      if(!drag)return;var dx=e.clientX-lx;moved+=Math.abs(dx);vel=dx*.25;rot+=vel;lx=e.clientX});
+    stage.addEventListener('pointerup',function(e){drag=false;if(moved<6){var c=document.elementFromPoint(e.clientX,e.clientY);c=c&&c.closest('.sr-card');
+      if(c){var b=document.querySelector('.chip[data-c="'+c.dataset.c+'"]');if(b)b.click();var sh=document.getElementById('shop');if(sh)sh.scrollIntoView({behavior:'smooth'})}}});
+    ring.addEventListener('pointerover',function(e){hov=!!e.target.closest('.sr-card')}); ring.addEventListener('pointerout',function(){hov=false});
     var vis=true; new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(box);
-    var clock=new T.Clock(), ang=0, v3=new T.Vector3();
-    (function loop(){requestAnimationFrame(loop); if(!vis||document.hidden) return; var t=clock.getElapsedTime(); ang+=.0016;
-      var base=Math.sin(ang)*.42+tx*.35; cam.position.set(Math.sin(base)*7.4+.2,2.6+ty*.6,Math.cos(base)*7.4+.6); cam.lookAt(.2,1.35,-.6);
-      groups.forEach(function(g){var tgt=g.userData.y0+(g===hover?.06:0);g.position.y+=(tgt-g.position.y)*.15;if(g.userData.spin)g.userData.spin.rotation.z=t*.6;
-        if(g.userData.screen)g.userData.screen.emissive.setHSL(.11,.8,.08+.04*Math.sin(t*1.3))});
-      rim.intensity=.8+.2*Math.sin(t*.8); pick();
-      if(hover){var bb=new T.Box3().setFromObject(hover);v3.set((bb.min.x+bb.max.x)/2,bb.max.y+.15,(bb.min.z+bb.max.z)/2).project(cam);
-        tag.style.left=((v3.x+1)/2*W())+'px';tag.style.top=((1-v3.y)/2*H())+'px'}
-      renderer.render(scene,cam)})();
-    rs();
-  });
+    (function loop(){requestAnimationFrame(loop); if(!vis||document.hidden) return;
+      if(!drag){var target=hov?0:-.12; vel+=(target-vel)*.05; rot+=vel}
+      tiltX+=((-6-ty*8)-tiltX)*.08;
+      ring.style.transform='translateZ(-'+R+'px) rotateX('+tiltX.toFixed(2)+'deg) rotateY('+rot.toFixed(2)+'deg)';
+      var cards=ring.children; for(var i=0;i<cards.length;i++){var a=((i*ang+rot)%360+360)%360; var f=Math.cos(a*Math.PI/180); cards[i].style.opacity=(.35+.65*Math.max(0,f)).toFixed(2); cards[i].classList.toggle('front',f>.93)}
+    })();
+  }
+  build();
 }
 
 /* ---------- 3) 360° viewer ---------- */
 var BIG=['ثلاجات','ديب فريزر','غسالات ملابس','غسالات أطباق','بوتاجازات','أفران وبلت إن','شفاطات','ميكروويف','شاشات','تكييفات','سخانات كهرباء','سخانات غاز'];
-window.AB360={has:function(c){return !weak&&BIG.indexOf(c)>-1},open:function(cat,title){
+window.AB360={has:function(c){return false},open:function(cat,title){
   var ov=document.createElement('div'); ov.className='v360';
   ov.innerHTML='<div class="v360-box"><button class="v360-x" aria-label="إغلاق">✕</button><div class="v360-t"></div><div class="v360-c"></div><div class="v360-n">اسحب لتدوير الجهاز 360° — الشكل توضيحي للفئة، والمواصفات الفعلية حسب الموديل</div></div>';
   ov.querySelector('.v360-t').textContent=title||cat; document.body.appendChild(ov);
@@ -197,6 +177,6 @@ if(matchMedia('(hover:hover)').matches){
     document.addEventListener('pointerdown',first) }
 })();
 
-function boot(){intro(); setTimeout(kitchen, 300)}
+function boot(){intro(); showroom()}
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
