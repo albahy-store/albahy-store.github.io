@@ -89,7 +89,7 @@ function showroom(){
     var ring=stage.querySelector('.sr-ring');
     items.forEach(function(it,i){var d=document.createElement('button'); d.className='sr-card'; d.dataset.c=it.c;
       d.style.transform='rotateY('+(i*ang)+'deg) translateZ('+R+'px)';
-      d.innerHTML='<div class="sr-ph"><img loading="lazy" src="'+it.img+'" alt=""></div><div class="sr-tx"><b>'+it.c+'</b><small>'+it.n+' منتج · تبدأ من '+fm(it.min)+' ج.م</small></div>';
+      d.innerHTML='<div class="sr-ph"><img decoding="async" src="'+it.img+'" alt=""></div><div class="sr-tx"><b>'+it.c+'</b><small>'+it.n+' منتج · تبدأ من '+fm(it.min)+' ج.م</small></div>';
       ring.appendChild(d)});
     box.appendChild(stage); box.classList.add('live');
     var rot=0, vel=-.12, drag=false, lx=0, moved=0, hov=false, tiltX=-6, ty=0;
