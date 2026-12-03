@@ -511,8 +511,8 @@ function closeIt(o){var b=o.querySelector('[id*=close i],[class~=x],[class*=clos
  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',keyCode:27,bubbles:true}));
  setTimeout(function(){if(shown(o))o.click()},60)}
 addEventListener('popstate',function(){if(skip){skip=false;return}if(pushed){pushed=false;var o=open;open=null;if(o&&shown(o))closeIt(o)}});
-var t=0;function q(){if(t)return;t=requestAnimationFrame(function(){t=0;check()})}
-function start(){scan();prev=cands.filter(shown);setTimeout(scan,3000);var ls=0;new MutationObserver(function(m){for(var i=0;i<m.length;i++){if(m[i].type==='childList'){if(Date.now()-ls>800){ls=Date.now();scan()}else setTimeout(scan,900);break}}q()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','aria-hidden','open']});addEventListener('click',function(){setTimeout(q,50)},true)}
+var t=0;function q(){if(t)return;t=setTimeout(function(){t=0;check()},40)}
+function start(){scan();prev=cands.filter(shown);setTimeout(scan,3000);var ls=0;new MutationObserver(function(m){for(var i=0;i<m.length;i++){if(m[i].type==='childList'){if(Date.now()-ls>800){ls=Date.now();scan()}else setTimeout(scan,900);break}}q()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','aria-hidden','open']});addEventListener('click',function(){setTimeout(check,60);setTimeout(check,400);setTimeout(check,1000)},true);addEventListener('touchend',function(){setTimeout(check,400);setTimeout(check,1000)},{capture:true,passive:true})}
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
