@@ -180,6 +180,8 @@ footer .dev img{width:150px;border-radius:10px;border:1px solid #4a3d1d}
 </aside>
 <div class="toast" id="toast"></div>
 
+<script src="../assets/config.js"></script>
+<script src="../assets/deeb-data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>window.XLSX||document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>')</script>
 <script>
@@ -207,6 +209,7 @@ function rowsOf(wb,name,key){
 async function init(){
   try{
     try{const ri=await fetch('img/index.json?v='+Date.now(),{cache:'no-store'});if(ri.ok)IMG=await ri.json()}catch(_){}
+    if(!(window.DEEB&&DEEB.mode==='firebase'&&await fromPanel())){
     let wb;
     const r=await fetch(DATA_FILE+'?v='+Date.now(),{cache:'no-store'}).catch(()=>null);
     if(r&&r.ok)wb=XLSX.read(await r.arrayBuffer(),{type:'array'});
@@ -229,12 +232,33 @@ async function init(){
       return {id:clean(o['كود الصنف'])||('r'+i),code:clean(o['كود الصنف']),name:clean(o['اسم الصنف']),cat:clean(o['الفئة'])||'أخرى',brand:clean(o['الماركة']),
       price:sp?net:base,old:sp?Math.max(base,listOld):listOld,special:sp,rank:num(o['الترتيب حسب المبيعات'])||1e6,av:clean(o['متاح للبيع']),img:clean(o['رابط الصورة'])||(IMG[imgKey(o['كود الصنف'],o['اسم الصنف'])]?'img/'+imgKey(o['كود الصنف'],o['اسم الصنف'])+'.jpg?v='+IMG[imgKey(o['كود الصنف'],o['اسم الصنف'])]:''),desc:clean(o['الوصف'])};
     }).filter(p=>p.name&&p.price>0&&p.av!=='لا');
+    }
   }catch(e){P=[];$('grid').innerHTML='<div class="empty">تعذّر تحميل الأصناف حاليًا، يُرجى إعادة المحاولة بعد قليل أو التواصل معنا عبر واتساب.</div>'}
   applySettings();
   const saved=load('albahy_cart',{});
   Object.keys(saved).forEach(id=>{if(P.find(p=>p.id===id))cart[id]=saved[id]});
   buildFilters();render();updCart();
   try{const rb=await fetch('brands.json');if(rb.ok){BR=await rb.json();buildLogos()}}catch(_){}
+}
+/* قراءة الأصناف والإعدادات من لوحة التحكم (DEEB STORE PANEL) عند ربطها بـ Firebase */
+async function fromPanel(){
+  try{
+    const D=DEEB,[st,pr,cs,of,zs]=await Promise.all([D.getSettings(),D.list('products'),D.list('categories'),D.list('offers'),D.list('zones')]);
+    if(!pr.length)return false;
+    const m={whatsapp:'wa',vodafoneCash:'vf',bank:'bank',accName:'accName',accNo:'accNo',iban:'iban',freeShipping:'free',announcement:'promo',amazon:'amazon',facebook:'fb',phone:'land'};
+    Object.keys(m).forEach(k=>{if(st[k]!=null&&st[k]!=='')S[m[k]]=k==='freeShipping'?num(st[k]):String(st[k])});
+    S.wa=String(S.wa).replace(/\D/g,'');if(S.wa.startsWith('01'))S.wa='2'+S.wa;
+    Z=zs.sort((a,b)=>(a.order||0)-(b.order||0)).map(z=>({n:z.name,f:num(z.fee)})).filter(z=>z.n);
+    const cn={};cs.forEach(c=>cn[c.id]=c.name);
+    const live=of.filter(o=>D.offerApplies(o,{category:o.target,id:o.target},D.today()));
+    const ends=live.map(o=>o.end).filter(Boolean).sort();
+    S.live=live.length>0;S.dE=ends.length?new Date(ends[0]+'T23:59:59'):null;S.dS=null;
+    if(live.length&&live[0].banner)S.promo=live[0].title;
+    P=pr.filter(p=>p.active!==false&&Number(p.price)>0).map(p=>{const x=D.priceOf(p,of),k=imgKey(p.code,p.name);
+      return {id:p.code||p.id,code:p.code||'',name:p.name,cat:cn[p.category]||'أخرى',brand:p.brand||'',price:x.final,old:x.original||0,special:!!x.offer,
+      rank:Number(p.order)||1e6,av:'نعم',img:p.image||(IMG[k]?'img/'+k+'.jpg?v='+IMG[k]:'')}});
+    return true;
+  }catch(e){console.warn('DEEB panel:',e);return false}
 }
 function toDate(v){if(v==null||v==='')return null;if(typeof v==='number')return new Date(Math.round((v-25569)*864e5)+new Date().getTimezoneOffset()*6e4);const d=new Date(String(v).replace(' ','T'));return isNaN(d)?null:d}
 function countdown(){const el=$('cd');if(!el||!S.dE)return;const ms=S.dE-new Date();if(ms<=0){el.textContent='انتهت العروض الخاصة';return}
@@ -327,7 +351,7 @@ function drawCart(){
   <div class="sec"><h4>بيانات التوصيل</h4>
     <label>الاسم بالكامل *</label><input id="f-name" value="${esc(F.name||'')}" autocomplete="name">
     <label>رقم الموبايل *</label><input id="f-phone" type="tel" inputmode="tel" dir="ltr" value="${esc(F.phone||'')}" placeholder="01xxxxxxxxx" autocomplete="tel">
-    <label>المنطقة (داخل الإسكندرية) *</label><select id="f-zone"><option value="">اختر المنطقة</option>${Z.map(z=>`<option ${F.zone===z.n?'selected':''} value="${esc(z.n)}">${esc(z.n)} — ${z.f} ج.م</option>`).join('')}</select>
+    <label>المنطقة (داخل الإسكندرية) *</label><select id="f-zone"><option value="">اختر المنطقة</option>${Z.map(z=>`<option ${F.zone===z.n?'selected':''} value="${esc(z.n)}">${esc(z.n)}</option>`).join('')}</select>
     <label>العنوان بالتفصيل *</label><textarea id="f-addr" rows="2" placeholder="الشارع، رقم العقار، الدور، علامة مميزة">${esc(F.addr||'')}</textarea>
     <label>ملاحظات (اختياري)</label><input id="f-note" value="${esc(F.note||'')}">
     <div class="note" style="text-align:right">التوصيل داخل الإسكندرية من خلال مندوب الباهي. التوصيل خارج الإسكندرية بالطلب من خلال متجرنا على أمازون:<br><a href="${esc(S.amazon)}" target="_blank" rel="noopener" style="font-weight:700">متجر الباهي على أمازون ←</a></div>
@@ -346,8 +370,8 @@ function drawCart(){
     <div class="note">حوّل من فودافون كاش أو أي محفظة أو إنستاباي، ثم أرسل صورة التحويل على واتساب.</div></div>
   </div>
   <div class="sum"><div><span>إجمالي الأصناف</span><span>${fmt(sub())}</span></div>
-    <div><span>رسوم الشحن</span><span>${fee==null?'اختر المنطقة':fee===0?'مجانًا':fmt(fee)}</span></div>
-    <div class="tot"><span>الإجمالي</span><span>${fmt(sub()+(fee||0))}</span></div></div>
+    <div><span>رسوم التوصيل</span><span>تبدأ من 150 ج.م</span></div><div class="note" style="margin:2px 0 6px">تُحدد رسوم التوصيل حسب المنطقة وحجم المنتج، ويؤكدها فريق الباهي عند تأكيد الطلب.</div>
+    <div class="tot"><span>الإجمالي (بدون التوصيل)</span><span>${fmt(sub())}</span></div></div>
   <div class="err" id="err"></div>`;
   $('df').innerHTML=`<button class="send" onclick="send()">تأكيد الطلب</button><div class="note">سيتواصل معك فريق الباهي لتأكيد الطلب وموعد التوصيل.</div>`;
   ['name','phone','addr','note'].forEach(k=>$('f-'+k).oninput=e=>{F[k]=e.target.value;store('albahy_cust',F)});
@@ -364,7 +388,7 @@ function send(){
   if(!F.zone)return e('يُرجى اختيار المنطقة.');
   if(!(F.addr||'').trim())return e('يُرجى كتابة العنوان بالتفصيل.');
   if(!F.pay)return e('يُرجى اختيار طريقة الدفع.');
-  const fee=zoneFee()||0,I=items(),d=new Date();
+  const fee=0,I=items(),d=new Date();
   const no='AB-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'-'+Math.floor(Math.random()*90+10);
   const payT={cod:'الدفع نقدًا عند الاستلام',bank:'تحويل بنكي — البنك الأهلي المصري',vf:'فودافون كاش / إنستاباي'}[F.pay];
   const msg=`🛒 *طلب جديد من متجر الباهي*
@@ -374,14 +398,17 @@ ${I.map((x,i)=>`${i+1}) ${x.p.name}${x.p.code?' ['+x.p.code+']':''}
    الكمية: ${x.q} × ${fmt(x.p.price)} = ${fmt(x.p.price*x.q)}${x.p.special?' (سعر العرض الخاص)':''}`).join('\n')}
 
 إجمالي الأصناف: ${fmt(sub())}
-رسوم الشحن (${F.zone}): ${fee?fmt(fee):'مجانًا'}
-*الإجمالي: ${fmt(sub()+fee)}*
+رسوم التوصيل (${F.zone}): تبدأ من 150 ج.م وتُحدد عند تأكيد الطلب
+*الإجمالي بدون التوصيل: ${fmt(sub())}*
 
 👤 الاسم: ${F.name.trim()}
 📞 الموبايل: ${ph}
 📍 العنوان: ${F.addr.trim()} — ${F.zone}
 💳 الدفع: ${payT}${F.note?'\n📝 ملاحظات: '+F.note:''}`;
   const url='https://wa.me/'+S.wa+'?text='+encodeURIComponent(msg);
+  if(window.DEEB&&DEEB.mode==='firebase'){DEEB.add('orders',{code:no,status:'new',createdAt:Date.now(),payment:payT,note:String(F.note||'').slice(0,300),
+    customer:{name:F.name.trim().slice(0,80),phone:ph,address:F.addr.trim().slice(0,300),zone:F.zone},
+    items:I.map(x=>({id:x.p.id,name:x.p.name,price:x.p.price,qty:x.q})),subtotal:sub(),delivery:fee,total:sub()+fee}).catch(er=>console.warn(er))}
   $('db').innerHTML=`<div class="done"><div class="ic">✅</div><h3>طلبك جاهز للإرسال</h3><p>رقم الطلب: <b style="color:var(--gold2)">${no}</b></p><p class="note">اضغط الزر الأخضر بالأسفل، ثم اضغط «إرسال» في واتساب لإتمام الطلب. ${F.pay!=='cod'?'وبعد التحويل أرسل صورة الإيصال في نفس المحادثة.':''}</p></div>`;
   $('df').innerHTML=`<a class="send" id="go" href="${url}" target="_blank" rel="noopener">إرسال الطلب على واتساب الآن</a><button class="send" style="background:none;color:var(--mut);margin-top:8px;font-size:14px" onclick="closeCart()">العودة إلى المتجر</button>`;
   $('go').onclick=()=>{cart={};updCart();render();setTimeout(()=>{$('df').querySelector('#go').textContent='تم فتح واتساب ✓ — أعد الإرسال من هنا إذا لزم'},400)};
