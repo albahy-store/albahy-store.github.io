@@ -71,6 +71,7 @@ input[type=password]{width:100%;font:700 18px Tahoma;padding:12px;border-radius:
 .pos{color:var(--grn)}.neg{color:#ff8f8b}
 .note{font-size:11.5px;color:var(--mut);margin-top:6px;line-height:1.7}
 .devbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:linear-gradient(90deg,#0b1424,#17263f);border-top:2px solid #c9a227;display:flex;align-items:center;gap:8px;padding:5px 10px calc(5px + env(safe-area-inset-bottom));font-size:11.5px;color:#cfd8e6}.devbar img{height:30px;border-radius:6px;background:#fff}.devbar b{color:#f0d77a}.devbar a{color:#f0d77a;text-decoration:none;font-weight:700;margin-inline-start:auto;white-space:nowrap}.devbar .lk{display:flex;gap:10px;margin-inline-start:auto}.devbar .lk a{margin:0}#app{padding-bottom:58px}
+details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--gold);font-weight:700;padding:8px 0;list-style:none}details.more summary::before{content:"▾ "}
 </style>
 </head>
 <body>
@@ -162,8 +163,9 @@ function top(a){return (a&&a.length)?a.map(function(t,i){return '<div class="row
 function period(b,label){var h='<div class="kp">'+K('صافي مبيعات '+label,nf(b.v),'var(--gold)',b.n+' فاتورة')+K('متوسط الفاتورة',nf(b.n?(b.v-b.rv)/b.n:0),'var(--blu)')+K('المرتجعات',nf(Math.abs(b.rv)),'var(--red)',b.rn+' مرتجع')+K('الآجل',nf(b.cr),'#d98b3c','متبقي على العملاء')+'</div>';
  h+='<div class="sec"><h2>💳 طرق الدفع<small>'+label+'</small></h2>'+payGroups(b.pay,b.cr)+(b.disc>0.5?'<div class="row"><span>إجمالي خصومات الفواتير</span><span class="n">'+M(b.disc)+'</span></div>':'')+'</div>';
  h+='<div class="two"><div class="sec"><h2>👤 حسب البائع</h2>'+bars(b.byS,b.v)+'</div><div class="sec"><h2>📲 حسب المصدر</h2>'+bars(b.src,b.v)+'</div></div>';
- h+='<div class="two"><div class="sec"><h2>🏷 حسب البراند</h2>'+bars(top8(b.byB),sum(b.byB))+'</div><div class="sec"><h2>🗂 حسب القسم</h2>'+bars(top8(b.byG),sum(b.byG))+'</div></div>';
+ h+='<div class="two"><div class="sec"><h2>🏷 حسب البراند</h2>'+barsAll(b.byB)+'</div><div class="sec"><h2>🗂 حسب القسم</h2>'+barsAll(b.byG)+'</div></div>';
  h+='<div class="sec"><h2>🏆 الأكثر مبيعًا<small>'+label+'</small></h2>'+top(b.top)+'</div>';return h}
+function barsAll(o){var ks=Object.keys(o||{}).filter(function(k){return Math.abs(o[k])>0.5}).sort(function(a,b){return o[b]-o[a]}),tot=sum(o),a={},r={};ks.forEach(function(k,i){if(i<8)a[k]=o[k];else r[k]=o[k]});var h=bars(a,tot);if(ks.length>8)h+='<details class="more"><summary>عرض باقي القائمة ('+(ks.length-8)+') — إجمالي '+nf(sum(r))+' ج</summary>'+bars(r,tot)+'</details>';return h}
 function top8(o){var ks=Object.keys(o||{}).sort(function(a,b){return o[b]-o[a]}),r={},rest=0;ks.forEach(function(k,i){if(i<8)r[k]=o[k];else rest+=o[k]});if(rest>0.5)r['أخرى']=rest;return r}
 function render(){if(!D)return;stamp();var h='';
  if(TAB==='d'){var d=D.day;
@@ -188,6 +190,8 @@ function render(){if(!D)return;stamp();var h='';
  }else if(TAB==='c'){
   h+='<div class="kp">'+K('مديونيات العملاء',nf(D.ar.t),'#d98b3c',D.ar.n+' عميل')+K('آجل اليوم',nf(D.day.cr),'var(--red)')+'</div>';
   h+='<div class="sec"><h2>🧾 أكبر المديونيات</h2>'+((D.ar.top&&D.ar.top.length)?D.ar.top.map(function(a){return '<div class="row"><span>'+esc(a[0])+' <span class="m">('+a[2]+' فاتورة)</span></span><span class="n">'+M(a[1])+'</span></div>'}).join(''):'<div class="empty">لا توجد مديونيات</div>')+'</div>';
+  var tcr=function(a){return (a&&a.length)?a.map(function(c,i){return '<div class="row"><span class="m">'+(i+1)+'</span><span>'+esc(c[0])+' <span class="m">('+c[2]+' فاتورة)</span></span><span class="n">'+M(c[1])+'</span></div>'}).join(''):'<div class="empty">لا توجد مبيعات</div>'};
+  if(D.tc){h+='<div class="two"><div class="sec"><h2>🏅 أكبر 10 عملاء<small>الشهر</small></h2>'+tcr(D.tc.m)+'</div><div class="sec"><h2>🏆 أكبر 10 عملاء<small>من أول السنة</small></h2>'+tcr(D.tc.y)+'</div></div>';}
   h+='<div class="sec"><h2>🧾 آخر 20 فاتورة</h2>'+D.recent.map(inv).join('')+'</div>';
  }else if(TAB==='s'){
   h+='<div class="kp">'+K('قيمة المخزون بالتكلفة',nf(D.stock.v),'var(--gold)',D.stock.n+' صنف متاح')+K('أصناف قربت تخلص',D.low.length,'var(--red)')+'</div>';
